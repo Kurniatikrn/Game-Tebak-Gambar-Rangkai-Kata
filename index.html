@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lomba Menyusun Kata — Mode 3 Layar Terbagi (Split-Screen)</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABEL TEMA BIRU & SAGE CERAH, BERSIH, RAMAH SISWA SD
+       ========================================================================== */
+    :root {
+      --bg-start: #e7f4ef;
+      --bg-end: #e1effd;
+      --card: #ffffff;
+      --soft: #f4f9f7;
+
+      /* Palet Jalur 1 (Biru) */
+      --t1-main: #2563eb;
+      --t1-dark: #1d4ed8;
+      --t1-soft: #eff6ff;
+      --t1-border: #93c5fd;
+
+      /* Palet Jalur 2 (Sage) */
+      --t2-main: #3f886f;
+      --t2-dark: #2c6753;
+      --t2-soft: #eef8f4;
+      --t2-border: #86efac;
+
+      /* Palet Jalur 3 (Emas / Teal Hangat) */
+      --t3-main: #0d9488;
+      --t3-dark: #0f766e;
+      --t3-accent: #f59e0b;
+      --t3-soft: #f0fdfa;
+      --t3-border: #5eead4;
+
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --amber-light: #fef3c7;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --red: #ef4444;
+      --red-light: #fee2e2;
+
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --shadow: 0 12px 30px -8px rgba(30, 58, 138, 0.14);
+      --r-xl: 22px;
+      --r-lg: 16px;
+      --r-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      color: var(--text);
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(#3f886f 1.25px, transparent 1.25px),
+                        radial-gradient(#2563eb 1.25px, transparent 1.25px);
+      background-size: 42px 42px;
+      background-position: 0 0, 21px 21px;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==========================================================================
+       2. LAYOUT UTAMA & HEADER RINGKAS
+       ========================================================================== */
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    .top-header {
+      background: linear-gradient(90deg, #357a63 0%, #2563eb 52%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-tag {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    /* Timer Global Besar di Header saat Lomba Berjalan */
+    .global-timer-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: var(--t1-dark);
+      padding: 5px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      border: 3px solid #bfdbfe;
+    }
+
+    .global-timer-wrap.active {
+      display: inline-flex;
+    }
+
+    .global-timer-wrap.danger {
+      border-color: var(--red);
+      background: var(--red-light);
+      color: var(--red);
+      animation: timerPulse 0.45s infinite alternate;
+    }
+
+    @keyframes timerPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .timer-lbl {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .timer-num {
+      font-size: 1.65rem;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hdr-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.32); }
+    .hdr-btn:active { transform: scale(0.95); }
+    .hdr-btn.finish-now {
+      background: #f59e0b;
+      border-color: #fde68a;
+      color: #1e293b;
+    }
+
+    /* ==========================================================================
+       3. TRANSISI LAYAR (SETUP, ARENA 3 KOLOM, PODIUM)
+       ========================================================================== */
+    .screen {
+      display: none;
+      flex: 1;
+      animation: screenIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. PANEL PENGATURAN GURU (LOBBY)
+       ========================================================================== */
+    .setup-container {
+      width: 100%;
+      max-width: 1080px;
+      margin: auto;
+      background: var(--card);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      border: 3px solid #ffffff;
+      padding: 24px;
+    }
+
+    .setup-hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .setup-hero h1 {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .setup-hero p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .players-3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .players-3-grid { grid-template-columns: 1fr; }
+    }
+
+    .player-setup-card {
+      border-radius: 20px;
+      padding: 16px;
+      border: 2.5px solid #cbd5e1;
+      transition: transform 0.15s ease;
+    }
+
+    .player-setup-card.p1 {
+      background: var(--t1-soft);
+      border-color: var(--t1-border);
+    }
+
+    .player-setup-card.p2 {
+      background: var(--t2-soft);
+      border-color: var(--t2-border);
+    }
+
+    .player-setup-card.p3 {
+      background: var(--t3-soft);
+      border-color: var(--t3-border);
+    }
+
+    .p-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: 900;
+      font-size: 0.96rem;
+    }
+
+    .p1 .p-card-head { color: var(--t1-dark); }
+    .p2 .p-card-head { color: var(--t2-dark); }
+    .p3 .p-card-head { color: var(--t3-dark); }
+
+    .p-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .p1 .p-badge { background: var(--t1-main); }
+    .p2 .p-badge { background: var(--t2-main); }
+    .p3 .p-badge { background: var(--t3-main); }
+
+    .name-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .name-input:focus {
+      border-color: var(--t1-main);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .kb-hint-mini {
+      margin-top: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .teacher-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      background: var(--soft);
+      border: 2px solid #dcebe5;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .teacher-options-grid { grid-template-columns: 1fr; }
+    }
+
+    .opt-group-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .pill-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .pill-group.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .opt-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .opt-btn.active {
+      border-color: var(--t1-main);
+      background: #dbeafe;
+      color: var(--t1-dark);
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.14);
+    }
+
+    .rules-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1.5px dashed #93c5fd;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .btn-launch-3d {
+      width: 100%;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 24px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #1d4ed8;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-launch-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1d4ed8;
+    }
+
+    /* ==========================================================================
+       5. OVERLAY HITUNG MUNDUR 3 - 2 - 1 - MULAI! & JEDA
+       ========================================================================== */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(5px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 400;
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .fullscreen-overlay.active {
+      display: flex;
+    }
+
+    .ov-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .ov-huge {
+      font-size: clamp(4.5rem, 12vw, 7.5rem);
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      animation: popBeat 0.65s infinite alternate;
+    }
+
+    .ov-sub {
+      margin-top: 14px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    @keyframes popBeat {
+      from { transform: scale(0.92); }
+      to { transform: scale(1.07); }
+    }
+
+    /* ==========================================================================
+       6. ARENA 3 LAYAR TERBAGI KE SAMPING (SIDE-BY-SIDE 3 COLUMNS: KIRI - TENGAH - KANAN)
+       ========================================================================== */
+    .split-arena-scroll {
+      flex: 1;
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .split-arena {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-flow: column;
+      gap: 10px;
+      width: 100%;
+      min-width: 780px;
+      align-items: stretch;
+    }
+
+    .lane-panel {
+      min-width: 0;
+      background: var(--card);
+      border-radius: 22px;
+      border: 3px solid #cbd5e1;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .lane-panel.lane-1 {
+      border-color: var(--t1-main);
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 28%);
+    }
+
+    .lane-panel.lane-2 {
+      border-color: var(--t2-main);
+      background: linear-gradient(180deg, #eef8f4 0%, #ffffff 28%);
+    }
+
+    .lane-panel.lane-3 {
+      border-color: var(--t3-main);
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 28%);
+    }
+
+    /* Header Kolom Jalur */
+    .lane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .lane-identity {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .lane-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lane-1 .lane-num { background: var(--t1-main); }
+    .lane-2 .lane-num { background: var(--t2-main); }
+    .lane-3 .lane-num { background: var(--t3-main); }
+
+    .lane-name {
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lane-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lane-score {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      border: 1.5px solid #fcd34d;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lane-progress {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    /* Area Gambar SVG dalam Kolom */
+    .lane-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 10px 8px;
+      margin: 8px 0;
+      position: relative;
+    }
+
+    .lane-1 .lane-stage { border-color: #93c5fd; }
+    .lane-2 .lane-stage { border-color: #86efac; }
+    .lane-3 .lane-stage { border-color: #5eead4; }
+
+    .lane-meta-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      padding: 0 4px;
+    }
+
+    .meta-cat {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .meta-len {
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .lane-1 .meta-len { background: var(--t1-main); }
+    .lane-2 .meta-len { background: var(--t2-main); }
+    .lane-3 .meta-len { background: var(--t3-main); }
+
+    .svg-box {
+      width: clamp(86px, 10vw, 118px);
+      height: clamp(86px, 10vw, 118px);
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .clue-caption {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.25;
+      margin-top: 4px;
+      min-height: 2.3em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Kotak Slot Jawaban (4 - 6 Huruf) */
+    .slots-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      margin: 6px 0;
+      min-height: 48px;
+      width: 100%;
+    }
+
+    .slot-tile {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 44px;
+      height: 46px;
+      border-radius: 11px;
+      border: 2.5px dashed #94a3b8;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+      font-weight: 900;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .lane-1 .slot-tile.filled { border: 2.5px solid var(--t1-main); background: #eff6ff; color: var(--t1-dark); }
+    .lane-2 .slot-tile.filled { border: 2.5px solid var(--t2-main); background: #eef8f4; color: var(--t2-dark); }
+    .lane-3 .slot-tile.filled { border: 2.5px solid var(--t3-main); background: #f0fdfa; color: var(--t3-dark); }
+
+    .slot-tile.locked {
+      border-style: solid;
+      border-color: var(--amber);
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      cursor: default;
+    }
+
+    .slot-tile.correct-flash {
+      border-color: var(--green) !important;
+      background: var(--green-light) !important;
+      color: #15803d !important;
+      transform: scale(1.08);
+    }
+
+    .slots-container.wrong-shake {
+      animation: wrongShake 0.36s ease;
+    }
+
+    .slots-container.wrong-shake .slot-tile {
+      border-color: var(--red) !important;
+      background: var(--red-light) !important;
+      color: #b91c1c !important;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Tombol Huruf Acak Besar Ramah Jari Anak SD */
+    .pool-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 8px;
+      min-height: 52px;
+      width: 100%;
+    }
+
+    .key-tile {
+      width: clamp(36px, 3.6vw, 46px);
+      height: clamp(42px, 4.2vw, 50px);
+      border-radius: 12px;
+      border: 2.5px solid #93c5fd;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: 0 4px 0 #94a3b8;
+      font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+      font-weight: 900;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    .lane-1 .key-tile { border-color: var(--t1-border); box-shadow: 0 4px 0 #60a5fa; }
+    .lane-2 .key-tile { border-color: var(--t2-border); box-shadow: 0 4px 0 #4ade80; }
+    .lane-3 .key-tile { border-color: var(--t3-border); box-shadow: 0 4px 0 #2dd4bf; }
+
+    .key-tile:active:not(.used) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #94a3b8;
+    }
+
+    .key-tile.used {
+      opacity: 0.25;
+      cursor: default;
+      box-shadow: none;
+      transform: translateY(2px);
+    }
+
+    /* Tombol Aksi Jalur (Hapus, Bantuan, & Lewati) */
+    .lane-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 0.95fr;
+      gap: 5px;
+    }
+
+    .lane-btn {
+      padding: 8px 4px;
+      border-radius: 11px;
+      font-size: clamp(0.7rem, 0.95vw, 0.78rem);
+      font-weight: 800;
+      border: 2px solid transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .lane-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-backspace {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+
+    .btn-hint {
+      background: var(--amber-light);
+      border-color: #fcd34d;
+      color: var(--amber-dark);
+    }
+
+    .btn-skip {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+
+    .btn-hint:disabled,
+    .btn-skip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Feedback Mini per Jalur */
+    .lane-feedback {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+      z-index: 20;
+    }
+
+    .lane-feedback.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px);
+    }
+
+    /* Overlay Selesai Lebih Awal untuk Jalur yang Sudah Tuntas */
+    .lane-done-cover {
+      position: absolute;
+      inset: 46px 0 0 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(3px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      z-index: 30;
+    }
+
+    .lane-done-cover.active {
+      display: flex;
+    }
+
+    .done-trophy {
+      font-size: 3.2rem;
+      margin-bottom: 6px;
+    }
+
+    .done-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+
+    .done-meta {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       7. LAYAR PODIUM JUARA INSTAN & REKAP LENGKAP
+       ========================================================================== */
+    .podium-wrapper {
+      width: 100%;
+      max-width: 1040px;
+      margin: auto;
+      background: var(--card);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      border: 3px solid #ffffff;
+      padding: 24px;
+    }
+
+    .podium-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .podium-header h2 {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--t1-dark);
+    }
+
+    .podium-header p {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .podium-visual {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px auto 24px;
+      max-width: 760px;
+    }
+
+    @media (max-width: 600px) {
+      .podium-visual { gap: 8px; }
+    }
+
+    .podium-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .pod-badge-title {
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .pod-player-name {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pod-player-lane {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .pod-player-score {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--t1-main);
+      margin: 4px 0 8px;
+    }
+
+    .pod-pedestal {
+      width: 100%;
+      border-radius: 18px 18px 8px 8px;
+      color: #ffffff;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .pod-1 {
+      height: 136px;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      font-size: 2rem;
+    }
+
+    .pod-2 {
+      height: 104px;
+      background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+      font-size: 1.65rem;
+    }
+
+    .pod-3 {
+      height: 82px;
+      background: linear-gradient(180deg, #fb923c 0%, #c2410c 100%);
+      font-size: 1.45rem;
+    }
+
+    /* Tabel Rincian Hasil 3 Siswa */
+    .result-cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .result-cards-3 { grid-template-columns: 1fr; }
+    }
+
+    .res-detail-card {
+      background: var(--soft);
+      border: 2px solid #dcebe5;
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .res-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 0.96rem;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    .res-stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 0;
+      color: var(--muted);
+    }
+
+    .res-stat-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .podium-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .podium-actions { grid-template-columns: 1fr; }
+    }
+
+    .btn-sage-3d {
+      background: linear-gradient(180deg, #4ca184 0%, #3f886f 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 20px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #2c6753;
+    }
+
+    .btn-sage-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #2c6753;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 500;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- OVERLAY HITUNG MUNDUR 3 - 2 - 1 - MULAI! -->
+  <div id="overlay-countdown" class="fullscreen-overlay">
+    <div id="cd-subtitle" class="ov-pill">3 Siswa Maju Bersamaan • Bersiap di Posisi Masing-Masing!</div>
+    <div id="cd-number" class="ov-huge">3</div>
+    <div id="cd-caption" class="ov-sub">SIAP-SIAP...</div>
+  </div>
+
+  <!-- OVERLAY JEDA LOMBA -->
+  <div id="overlay-pause" class="fullscreen-overlay">
+    <div class="ov-pill">⏸️ LOMBA DIJEDA SEMENTARA</div>
+    <div class="ov-huge" style="font-size:3.2rem;animation:none;">JEDA</div>
+    <div class="ov-sub" style="margin-bottom:22px;">Timer berhenti sementara. Tekan tombol di bawah untuk melanjutkan.</div>
+    <button type="button" id="btn-resume-overlay" class="btn-launch-3d" style="max-width:300px;">▶️ LANJUTKAN LOMBA</button>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- HEADER ATAS RINGKAS -->
+    <header class="top-header">
+      <div class="brand-box">
+        <span class="brand-title">🧩 LOMBA MENYUSUN KATA</span>
+        <span class="brand-tag">MODE 3 LAYAR TERBAGI (SPLIT-SCREEN)</span>
+      </div>
+
+      <!-- Timer Global Besar saat Lomba Berjalan -->
+      <div id="global-timer-wrap" class="global-timer-wrap">
+        <span class="timer-lbl">SISA WAKTU</span>
+        <span id="global-timer-num" class="timer-num">90</span>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" id="btn-pause" class="hdr-btn" style="display:none;">
+          ⏸️ <span>Jeda</span>
+        </button>
+        <button type="button" id="btn-end-now" class="hdr-btn finish-now" style="display:none;">
+          🏆 <span>Akhiri & Podium</span>
+        </button>
+        <button type="button" id="btn-fullscreen" class="hdr-btn" title="Layar Penuh (Fullscreen)">
+          ⛶ <span id="fs-label">Layar Penuh</span>
+        </button>
+        <button type="button" id="btn-sound" class="hdr-btn" title="Suara On/Off">
+          <span id="sound-icon">🔊</span> <span>Suara</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         1. LAYAR PENGATURAN GURU (SEBELUM MULAI)
+         ====================================================================== -->
+    <section id="screen-setup" class="screen active">
+      <div class="setup-container">
+        <div class="setup-hero">
+          <h1>Lomba Menyusun Kata — 3 Siswa Maju Sekaligus!</h1>
+          <p>Layar akan terbagi menjadi 3 panel vertikal simultan dengan dukungan <strong>Multi-Touch</strong> untuk layar sentuh / IFP kelas.</p>
+        </div>
+
+        <!-- Input Nama 3 Siswa (Jalur 1, Jalur 2, Jalur 3) -->
+        <div class="players-3-grid">
+          <div class="player-setup-card p1">
+            <div class="p-card-head">
+              <span>🔵 JALUR 1 (KIRI)</span>
+              <span class="p-badge">BIRU</span>
+            </div>
+            <input type="text" id="input-p1" class="name-input" value="Siswa 1" placeholder="Nama Siswa Jalur 1" maxlength="18" />
+            <div class="kb-hint-mini">Sentuh layar atau tombol cepat: 1–6, Q (Hapus), W (Bantuan)</div>
+          </div>
+
+          <div class="player-setup-card p2">
+            <div class="p-card-head">
+              <span>🟢 JALUR 2 (TENGAH)</span>
+              <span class="p-badge">SAGE</span>
+            </div>
+            <input type="text" id="input-p2" class="name-input" value="Siswa 2" placeholder="Nama Siswa Jalur 2" maxlength="18" />
+            <div class="kb-hint-mini">Sentuh layar atau tombol cepat: A–H, Z (Hapus), X (Bantuan)</div>
+          </div>
+
+          <div class="player-setup-card p3">
+            <div class="p-card-head">
+              <span>🟡 JALUR 3 (KANAN)</span>
+              <span class="p-badge">TEAL / EMAS</span>
+            </div>
+            <input type="text" id="input-p3" class="name-input" value="Siswa 3" placeholder="Nama Siswa Jalur 3" maxlength="18" />
+            <div class="kb-hint-mini">Sentuh layar atau tombol cepat: U–P, N (Hapus), M (Bantuan)</div>
+          </div>
+        </div>
+
+        <!-- Pengaturan Jumlah Soal, Durasi Lomba, Mode Urutan Soal -->
+        <div class="teacher-options-grid">
+          <div>
+            <span class="opt-group-label">📚 Jumlah Soal per Siswa:</span>
+            <div id="opt-qcount" class="pill-group">
+              <button type="button" class="opt-btn" data-val="5">5 Soal</button>
+              <button type="button" class="opt-btn active" data-val="8">8 Soal</button>
+              <button type="button" class="opt-btn" data-val="10">10 Soal</button>
+              <button type="button" class="opt-btn" data-val="15">15 Soal</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="opt-group-label">⏱️ Durasi Lomba (Detik):</span>
+            <div id="opt-duration" class="pill-group">
+              <button type="button" class="opt-btn" data-val="60">60 dtk</button>
+              <button type="button" class="opt-btn active" data-val="90">90 dtk</button>
+              <button type="button" class="opt-btn" data-val="120">120 dtk</button>
+              <button type="button" class="opt-btn" data-val="180">180 dtk</button>
+            </div>
+          </div>
+
+          <div style="grid-column: 1 / -1;">
+            <span class="opt-group-label">🔀 Mode Urutan Soal (27 Kata Ilustrasi SVG 4–6 Huruf):</span>
+            <div id="opt-mode" class="pill-group cols-2">
+              <button type="button" class="opt-btn active" data-val="anti_cheat">
+                🛡️ Soal Acak Berbeda (Anti-Contek • Kesulitan Seimbang)
+              </button>
+              <button type="button" class="opt-btn" data-val="uniform">
+                ⚖️ Soal Seragam (Urutan Gambar Sama Persis)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rules-strip">
+          <span>✅ Benar: <strong>+100 Poin</strong></span>
+          <span>🌟 Tanpa Bantuan: <strong>+20 Bonus</strong></span>
+          <span>💡 Bantuan (Maks 2x/Lomba): <strong>-15 Poin</strong></span>
+          <span>⚡ Selesai Cepat: <strong>+2 Poin / Sisa Detik</strong></span>
+        </div>
+
+        <button type="button" id="btn-start-match" class="btn-launch-3d">
+          🚀 MULAI LOMBA 3 LAYAR SEKALIGUS (3 - 2 - 1)
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. ARENA 3 LAYAR TERBAGI KE SAMPING (KIRI - TENGAH - KANAN)
+         ====================================================================== -->
+    <section id="screen-arena" class="screen">
+      <div class="split-arena-scroll">
+        <div id="split-arena" class="split-arena">
+          <!-- Kolom Jalur 1 (Kiri), 2 (Tengah), 3 (Kanan) dirender sejajar ke samping via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. LAYAR PODIUM JUARA INSTAN & REKAP LENGKAP
+         ====================================================================== -->
+    <section id="screen-podium" class="screen">
+      <div class="podium-wrapper">
+        <div class="podium-header">
+          <h2>🏆 PODIUM JUARA LOMBA MENYUSUN KATA</h2>
+          <p id="podium-subtitle">Rekap Otomatis 3 Jalur Simultan</p>
+        </div>
+
+        <div id="podium-visual" class="podium-visual">
+          <!-- Podium Juara 2, 1, 3 dirender via JS -->
+        </div>
+
+        <div id="result-cards-3" class="result-cards-3">
+          <!-- Rincian statistik Jalur 1, 2, 3 dirender via JS -->
+        </div>
+
+        <div class="podium-actions">
+          <button type="button" id="btn-new-batch" class="btn-sage-3d">
+            👥 Ganti 3 Siswa Baru (Kloter Berikutnya)
+          </button>
+          <button type="button" id="btn-rematch" class="btn-launch-3d">
+            🔄 Main Ulang (3 Siswa yang Sama)
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. BANK 27 KOSAKATA 4–6 HURUF DENGAN ILUSTRASI SVG KUSTOM MANDIRI
+       ========================================================================== */
+    const RAW_WORD_BANK = [
+      // --- 4 HURUF (8 Kata) ---
+      {
+        word: "BUKU",
+        category: "Alat Belajar",
+        clue: "Lembaran kertas berjilid untuk membaca dan belajar",
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="24" y="20" width="72" height="82" rx="10" fill="#2563EB"/>
+          <rect x="34" y="24" width="54" height="68" rx="4" fill="#FFFFFF"/>
+          <rect x="24" y="20" width="12" height="82" rx="4" fill="#1D4ED8"/>
+          <rect x="44" y="38" width="34" height="8" rx="4" fill="#93C5FD"/>
+          <rect x="44" y="52" width="26" height="6" rx="3" fill="#CBD5E1"/>
+          <rect x="44" y="64" width="30" height="6" rx="3" fill="#CBD5E1"/>
+        </svg>`
+      },
+      {
+        word: "APEL",
+        category: "Buah-buahan",
+        clue: "Buah bulat berwarna merah segar yang manis",
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M60 34 C44 26 24 38 26 64 C28 88 46 98 60 94 C74 98 92 88 94 64 C96 38 76 26 60 34 Z" fill="#EF4444"/>
+          <path d="M58 34 C58 22 64 16 70 16" stroke="#78350F" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M61 26 C72 16 86 22 82 32 C76 36 66 32 61 26 Z" fill="#22C55E"/>
+          <ellipse cx="42" cy="52" rx="6" ry="12" transform="rotate(-20 42 52)" fill="#FCA5A5" opacity="0.75"/>
+        </svg>`
+      },
+      {
+        word: "MEJA",
+        category: "Perabotan",
+        clue: "Permukaan datar berkaki untuk meletakkan buku",
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="24" y="52" width="10" height="46" rx="3" fill="#92400E"/>
+          <rect x="86" y="52" width="10" height="46" rx="3" fill="#92400E"/>
+          <rect x="38" y="52" width="8" height="36" rx="3" fill="#78350F"/>
+          <rect x="74" y="52" width="8" height="36" rx="3" fill="#78350F"/>
+          <polygon points="14,48 106,48 94,32 26,32" fill="#F59E0B"/>
+          <rect x="14" y="48" width="92" height="9" rx="4" fill="#D97706"/>
+        </svg>`
+      },
+      {
+        word: "AWAN",
+        category: "Alam & Langit",
+        clue: "Gumpalan putih lembut yang melayang di langit biru",
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="10" y="10" width="100" height="100" rx="22" fill="#BAE6FD"/>
+          <circle cx="44" cy="64" r="18" fill="#FFFFFF"/>
+          <circle cx="64" cy="56" r="22" fill="#FFFFFF"/>
+          <circle cx="82" cy="66" r="16" fill="#FFFFFF"/>
+          <rect x="34" y="64" width="54" height="18" rx="9" fill="#FFFFFF"/>
+        </svg>`
+      },
+      {
+        word: "BOLA",
+        category: "Olahraga",
+        clue: "Benda bulat yang ditendang atau dilempar saat bermain",
+        svg: `<svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="40" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+          <polygon points="60,44 74,54 69,70 51,70 46,54" fill="#1E293B"/>
+          <polygon points="60,20 70,28 60,34 50,28" fill="#1E293B"/>
+          <polygon points="96,52 88,64 82,54 88,44" fill="#1E293B"/>
+          <polygon points="24,52 32,64 38,54 32,44" fill="#1E293B"/>
+          <polygon points="42,92 52,84 44,78 34,84" fill="#1E293B"/>
+          <polygon points="78,92 68,84 76,78 86,84" fill="#1E293B"/>
+        </svg>`
+      },
+      {
+        word: "IKAN",
+        category: "Hewan Air",
+        clue: "Hewan bersirip yang berenang di air dan bernapas dengan insang",
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="84,60 106,40 106,80" fill="#F97316"/>
+          <ellipse cx="56" cy="60" rx="34" ry="22" fill="#FB923C"/>
+          <path d="M46 38 Q58 22 68 39" fill="#F97316"/>
+          <circle cx="36" cy="55" r="5" fill="#FFFFFF"/>
+          <circle cx="35" cy="55" r="2.5" fill="#0F172A"/>
+          <path d="M52 46 Q58 60 52 74" stroke="#EA580C" stroke-width="3" fill="none"/>
+        </svg>`
+      },
+      {
+        word: "TOPI",
+        category: "Pakaian",
+        clue: "Penutup kepala untuk melindungi dari panas matahari",
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M26 68 C26 42 42 30 60 30 C78 30 94 42 94 68 Z" fill="#3B82F6"/>
+          <rect x="26" y="60" width="68" height="10" rx="4" fill="#FBBF24"/>
+          <ellipse cx="60" cy="72" rx="48" ry="11" fill="#2563EB"/>
+        </svg>`
+      },
+      {
+        word: "RUSA",
+        category: "Hewan Darat",
+        clue: "Hewan lincah yang memiliki tanduk bercabang di kepalanya",
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M44 40 L36 18 M36 28 L28 24 M40 24 L46 18" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+          <path d="M76 40 L84 18 M84 28 L92 24 M80 24 L74 18" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="32" cy="48" rx="9" ry="5" transform="rotate(-20 32 48)" fill="#D97706"/>
+          <ellipse cx="88" cy="48" rx="9" ry="5" transform="rotate(20 88 48)" fill="#D97706"/>
+          <ellipse cx="60" cy="66" rx="24" ry="28" fill="#F59E0B"/>
+          <ellipse cx="60" cy="78" rx="14" ry="12" fill="#FDE68A"/>
+          <circle cx="50" cy="60" r="3.5" fill="#1E293B"/>
+          <circle cx="70" cy="60" r="3.5" fill="#1E293B"/>
+          <circle cx="60" cy="74" r="4" fill="#78350F"/>
+        </svg>`
+      },
+
+      // --- 5 HURUF (13 Kata) ---
+      {
+        word: "RUMAH",
+        category: "Bangunan",
+        clue: "Tempat tinggal keluarga untuk berlindung dan beristirahat",
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="60,20 16,56 104,56" fill="#EF4444"/>
+          <rect x="28" y="54" width="64" height="46" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/>
+          <rect x="52" y="70" width="18" height="30" rx="3" fill="#92400E"/>
+          <rect x="34" y="66" width="12" height="12" rx="2" fill="#38BDF8"/>
+          <rect x="74" y="66" width="12" height="12" rx="2" fill="#38BDF8"/>
+        </svg>`
+      },
+      {
+        word: "POHON",
+        category: "Tumbuhan",
+        clue: "Tumbuhan tinggi berbatang kayu dan berdaun rimbun",
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="51" y="64" width="18" height="38" rx="4" fill="#92400E"/>
+          <circle cx="60" cy="44" r="24" fill="#22C55E"/>
+          <circle cx="40" cy="54" r="18" fill="#16A34A"/>
+          <circle cx="80" cy="54" r="18" fill="#16A34A"/>
+          <circle cx="60" cy="32" r="18" fill="#4ADE80"/>
+        </svg>`
+      },
+      {
+        word: "BUNGA",
+        category: "Tumbuhan",
+        clue: "Bagian tanaman yang indah, berwarna cerah, dan harum",
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="57" y="62" width="6" height="42" rx="3" fill="#16A34A"/>
+          <ellipse cx="46" cy="84" rx="12" ry="6" transform="rotate(-25 46 84)" fill="#22C55E"/>
+          <circle cx="60" cy="30" r="13" fill="#F472B6"/>
+          <circle cx="78" cy="44" r="13" fill="#F472B6"/>
+          <circle cx="71" cy="64" r="13" fill="#F472B6"/>
+          <circle cx="49" cy="64" r="13" fill="#F472B6"/>
+          <circle cx="42" cy="44" r="13" fill="#F472B6"/>
+          <circle cx="60" cy="49" r="13" fill="#FBBF24"/>
+        </svg>`
+      },
+      {
+        word: "SINGA",
+        category: "Hewan Buas",
+        clue: "Hewan bersurai tebal yang dikenal sebagai raja hutan",
+        svg: `<svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="36" fill="#D97706"/>
+          <circle cx="60" cy="62" r="24" fill="#FBBF24"/>
+          <circle cx="42" cy="42" r="7" fill="#F59E0B"/>
+          <circle cx="78" cy="42" r="7" fill="#F59E0B"/>
+          <circle cx="51" cy="57" r="3.5" fill="#1E293B"/>
+          <circle cx="69" cy="57" r="3.5" fill="#1E293B"/>
+          <polygon points="55,66 65,66 60,72" fill="#78350F"/>
+          <path d="M52 76 Q60 82 68 76" stroke="#78350F" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "GAJAH",
+        category: "Hewan Darat",
+        clue: "Hewan bertubuh besar dengan belalai panjang dan telinga lebar",
+        svg: `<svg viewBox="0 0 120 120">
+          <ellipse cx="32" cy="58" rx="16" ry="22" fill="#94A3B8"/>
+          <ellipse cx="88" cy="58" rx="16" ry="22" fill="#94A3B8"/>
+          <circle cx="60" cy="56" r="26" fill="#CBD5E1"/>
+          <path d="M54 62 Q54 94 70 92" stroke="#94A3B8" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="3.5" fill="#0F172A"/>
+          <circle cx="70" cy="50" r="3.5" fill="#0F172A"/>
+          <path d="M44 68 Q36 74 42 78" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M76 68 Q84 74 78 78" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "MOBIL",
+        category: "Kendaraan",
+        clue: "Kendaraan darat beroda empat untuk bepergian di jalan raya",
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M30 56 L42 36 H78 L90 56 Z" fill="#3B82F6"/>
+          <rect x="18" y="54" width="84" height="24" rx="10" fill="#2563EB"/>
+          <polygon points="44,40 58,40 58,54 35,54" fill="#DBEAFE"/>
+          <polygon points="62,40 76,40 85,54 62,54" fill="#DBEAFE"/>
+          <circle cx="36" cy="80" r="12" fill="#1E293B"/>
+          <circle cx="36" cy="80" r="5" fill="#CBD5E1"/>
+          <circle cx="84" cy="80" r="12" fill="#1E293B"/>
+          <circle cx="84" cy="80" r="5" fill="#CBD5E1"/>
+        </svg>`
+      },
+      {
+        word: "BALON",
+        category: "Mainan",
+        clue: "Kantung karet warna-warni berisi udara yang bisa terbang",
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M60 80 Q54 94 64 106" stroke="#64748B" stroke-width="3" fill="none"/>
+          <ellipse cx="60" cy="48" rx="28" ry="33" fill="#EC4899"/>
+          <polygon points="55,80 65,80 60,86" fill="#DB2777"/>
+          <ellipse cx="48" cy="36" rx="5" ry="11" transform="rotate(-20 48 36)" fill="#FBCFE8" opacity="0.75"/>
+        </svg>`
+      },
+      {
+        word: "KURSI",
+        category: "Perabotan",
+        clue: "Tempat duduk berkaki empat yang memiliki sandaran punggung",
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="36" y="24" width="8" height="74" rx="3" fill="#92400E"/>
+          <rect x="76" y="24" width="8" height="74" rx="3" fill="#92400E"/>
+          <rect x="36" y="28" width="48" height="12" rx="3" fill="#D97706"/>
+          <rect x="36" y="44" width="48" height="10" rx="3" fill="#D97706"/>
+          <rect x="32" y="60" width="56" height="10" rx="4" fill="#F59E0B"/>
+        </svg>`
+      },
+      {
+        word: "KAPAL",
+        category: "Kendaraan Laut",
+        clue: "Kendaraan besar yang berlayar di atas air laut",
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="22,68 98,68 84,90 36,90" fill="#2563EB"/>
+          <rect x="38" y="52" width="44" height="16" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="52" y="34" width="12" height="18" rx="2" fill="#EF4444"/>
+          <path d="M12 94 Q36 86 60 94 T108 94" stroke="#38BDF8" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "BOTOL",
+        category: "Wadah Minum",
+        clue: "Wadah tertutup berleher sempit untuk menyimpan air minum",
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="50" y="18" width="20" height="10" rx="3" fill="#2563EB"/>
+          <path d="M48 28 H72 L82 44 V96 C82 100 78 102 74 102 H46 C42 102 38 100 38 96 V44 Z" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/>
+          <rect x="40" y="58" width="40" height="24" fill="#38BDF8" opacity="0.55"/>
+        </svg>`
+      },
+      {
+        word: "GELAS",
+        category: "Peralatan Makan",
+        clue: "Wadah berbentuk tabung tanpa tutup untuk minum air",
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="36,28 84,28 76,94 44,94" fill="#E0F2FE" stroke="#0284C7" stroke-width="3.5"/>
+          <polygon points="40,54 80,54 75,91 45,91" fill="#38BDF8" opacity="0.5"/>
+          <line x1="48" y1="36" x2="45" y2="82" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "LAMPU",
+        category: "Penerangan",
+        clue: "Benda yang memancarkan cahaya terang saat ruangan gelap",
+        svg: `<svg viewBox="0 0 120 120">
+          <circle cx="60" cy="48" r="24" fill="#FDE047" stroke="#EAB308" stroke-width="3"/>
+          <rect x="50" y="70" width="20" height="14" rx="4" fill="#94A3B8"/>
+          <rect x="53" y="84" width="14" height="8" rx="3" fill="#475569"/>
+          <line x1="60" y1="10" x2="60" y2="18" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+          <line x1="24" y1="32" x2="31" y2="37" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+          <line x1="96" y1="32" x2="89" y2="37" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "JAMUR",
+        category: "Tumbuhan",
+        clue: "Tumbuhan bertudung seperti payung kecil yang tumbuh di tempat lembap",
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="50" y="56" width="20" height="38" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+          <path d="M22 62 C22 34 40 24 60 24 C80 24 98 34 98 62 Z" fill="#EF4444"/>
+          <circle cx="44" cy="42" r="6" fill="#FFFFFF"/>
+          <circle cx="66" cy="36" r="5" fill="#FFFFFF"/>
+          <circle cx="78" cy="48" r="5" fill="#FFFFFF"/>
+        </svg>`
+      },
+
+      // --- 6 HURUF (6 Kata) ---
+      {
+        word: "PISANG",
+        category: "Buah-buahan",
+        clue: "Buah melengkung berkulit kuning cerah saat sudah matang",
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M32 30 C32 76 66 96 96 84 C76 84 52 66 44 28 Z" fill="#FACC15" stroke="#EAB308" stroke-width="3"/>
+          <rect x="33" y="24" width="8" height="7" rx="2" fill="#78350F"/>
+          <circle cx="96" cy="84" r="3" fill="#78350F"/>
+        </svg>`
+      },
+      {
+        word: "PENSIL",
+        category: "Alat Tulis",
+        clue: "Alat tulis dari kayu dengan ujung runcing yang bisa dihapus",
+        svg: `<svg viewBox="0 0 120 120">
+          <g transform="rotate(45 60 60)">
+            <rect x="50" y="20" width="20" height="14" rx="4" fill="#F472B6"/>
+            <rect x="50" y="32" width="20" height="6" fill="#CBD5E1"/>
+            <rect x="50" y="38" width="20" height="52" fill="#FBBF24"/>
+            <polygon points="50,90 70,90 60,108" fill="#FDE68A"/>
+            <polygon points="57,102 63,102 60,108" fill="#1E293B"/>
+          </g>
+        </svg>`
+      },
+      {
+        word: "SEPATU",
+        category: "Alas Kaki",
+        clue: "Alas kaki bertali yang dipakai saat berangkat ke sekolah",
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M24 54 H54 L66 66 H92 C98 66 102 72 102 80 H24 Z" fill="#3B82F6"/>
+          <rect x="22" y="78" width="82" height="10" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <line x1="56" y1="58" x2="64" y2="54" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <line x1="62" y1="63" x2="70" y2="59" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "KUCING",
+        category: "Hewan Peliharaan",
+        clue: "Hewan berbulu lembut berkumis yang suka mengeong",
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="32,48 38,24 54,40" fill="#FB923C"/>
+          <polygon points="88,48 82,24 66,40" fill="#FB923C"/>
+          <circle cx="60" cy="64" r="30" fill="#FDBA74"/>
+          <circle cx="49" cy="60" r="4" fill="#1E293B"/>
+          <circle cx="71" cy="60" r="4" fill="#1E293B"/>
+          <polygon points="56,68 64,68 60,73" fill="#EC4899"/>
+          <line x1="24" y1="66" x2="42" y2="68" stroke="#78350F" stroke-width="2.5"/>
+          <line x1="24" y1="74" x2="42" y2="73" stroke="#78350F" stroke-width="2.5"/>
+          <line x1="78" y1="68" x2="96" y2="66" stroke="#78350F" stroke-width="2.5"/>
+          <line x1="78" y1="73" x2="96" y2="74" stroke="#78350F" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        word: "PAYUNG",
+        category: "Perlengkapan Hujan",
+        clue: "Alat bertangkai untuk melindungi badan dari air hujan",
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M60 22 V88 C60 96 50 96 50 88" stroke="#78350F" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M20 62 C20 36 40 24 60 24 C80 24 100 36 100 62 Q80 54 60 62 Q40 54 20 62 Z" fill="#10B981"/>
+        </svg>`
+      },
+      {
+        word: "BURUNG",
+        category: "Hewan Udara",
+        clue: "Hewan bersayap dan berbulu yang pandai terbang di langit",
+        svg: `<svg viewBox="0 0 120 120">
+          <ellipse cx="60" cy="66" rx="26" ry="22" fill="#38BDF8"/>
+          <circle cx="48" cy="44" r="16" fill="#38BDF8"/>
+          <polygon points="32,44 20,48 32,52" fill="#F59E0B"/>
+          <polygon points="84,62 104,50 100,74" fill="#0284C7"/>
+          <circle cx="44" cy="41" r="3" fill="#0F172A"/>
+        </svg>`
+      }
+    ];
+
+    // Validasi ketat panjang kata hanya 4 sampai 6 huruf
+    const WORD_BANK = RAW_WORD_BANK.filter(
+      item => /^[A-Z]{4,6}$/.test(item.word)
+    );
+
+    /* ==========================================================================
+       2. WEB AUDIO API SOUND SYNTHESIZER (100% OFFLINE)
+       ========================================================================== */
+    class SoundEffects {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      tone(freq, type, duration, delay = 0, vol = 0.13) {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      tap(laneId = 1) {
+        const pitchOffset = (laneId - 1) * 45;
+        this.tone(520 + pitchOffset, 'sine', 0.07, 0, 0.11);
+      }
+
+      remove() {
+        this.tone(330, 'triangle', 0.08, 0, 0.1);
+      }
+
+      tick() {
+        this.tone(660, 'sine', 0.13, 0, 0.16);
+      }
+
+      goBell() {
+        this.tone(880, 'triangle', 0.28, 0, 0.2);
+      }
+
+      correct() {
+        this.tone(523.25, 'triangle', 0.12, 0, 0.16);
+        this.tone(659.25, 'triangle', 0.12, 0.07, 0.16);
+        this.tone(783.99, 'triangle', 0.22, 0.14, 0.18);
+      }
+
+      wrong() {
+        this.tone(210, 'sawtooth', 0.14, 0, 0.11);
+        this.tone(165, 'sawtooth', 0.18, 0.1, 0.11);
+      }
+
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.tone(f, 'triangle', 0.24, idx * 0.11, 0.18);
+        });
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    /* ==========================================================================
+       3. STATE PERMAINAN & GENERATOR SOAL SEIMBANG (SERAGAM VS ANTI-CONTEK)
+       ========================================================================== */
+    const setupState = {
+      questionCount: 8,
+      duration: 90,
+      orderMode: 'anti_cheat' // 'anti_cheat' | 'uniform'
+    };
+
+    const matchState = {
+      running: false,
+      paused: false,
+      timeLeft: 90,
+      totalDuration: 90,
+      timerId: null,
+      lanes: {}
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Membuat paket soal seimbang berdasarkan panjang kata (4, 5, dan 6 huruf)
+     * - Mode 'uniform': Ketiga jalur mendapat urutan soal yang sama persis.
+     * - Mode 'anti_cheat': Ketiga jalur mendapat komposisi panjang kata yang sama
+     *   (misal sama-sama 3 kata 4-huruf, 3 kata 5-huruf, 2 kata 6-huruf) namun
+     *   urutan dan pilihan katanya diacak berbeda agar tidak saling contek!
+     */
+    function buildBalancedDecks(count, mode) {
+      const g4 = shuffleArray(WORD_BANK.filter(w => w.word.length === 4));
+      const g5 = shuffleArray(WORD_BANK.filter(w => w.word.length === 5));
+      const g6 = shuffleArray(WORD_BANK.filter(w => w.word.length === 6));
+
+      // Tentukan kuota masing-masing tingkat panjang huruf agar adil
+      const q4 = Math.ceil(count * 0.35);
+      const q5 = Math.ceil(count * 0.40);
+      const q6 = Math.max(1, count - q4 - q5);
+
+      if (mode === 'uniform') {
+        const baseDeck = shuffleArray([
+          ...g4.slice(0, q4),
+          ...g5.slice(0, q5),
+          ...g6.slice(0, q6)
+        ]).slice(0, count);
+
+        return {
+          1: [...baseDeck],
+          2: [...baseDeck],
+          3: [...baseDeck]
+        };
+      }
+
+      // Mode 'anti_cheat': tiap jalur diacak terpisah dari masing-masing kelompok panjang kata
+      const decks = {};
+      [1, 2, 3].forEach(laneId => {
+        const d4 = shuffleArray(g4).slice(0, q4);
+        const d5 = shuffleArray(g5).slice(0, q5);
+        const d6 = shuffleArray(g6).slice(0, q6);
+        decks[laneId] = shuffleArray([...d4, ...d5, ...d6]).slice(0, count);
+      });
+      return decks;
+    }
+
+    function scrambleWordLetters(word) {
+      const letters = word.split('');
+      let result = [...letters];
+      let guard = 0;
+      do {
+        result = shuffleArray(result);
+        guard++;
+      } while (result.join('') === word && guard < 15);
+      return result;
+    }
+
+    /* ==========================================================================
+       4. NAVIGASI LAYAR & HITUNG MUNDUR LAYAR PENUH (3 - 2 - 1 - MULAI!)
+       ========================================================================== */
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+
+      const inArena = screenId === 'screen-arena';
+      document.getElementById('global-timer-wrap').classList.toggle('active', inArena);
+      document.getElementById('btn-pause').style.display = inArena ? 'inline-flex' : 'none';
+      document.getElementById('btn-end-now').style.display = inArena ? 'inline-flex' : 'none';
+    }
+
+    function startFullCountdown() {
+      sfx.ensureContext();
+      const p1Name = document.getElementById('input-p1').value.trim() || 'Siswa 1';
+      const p2Name = document.getElementById('input-p2').value.trim() || 'Siswa 2';
+      const p3Name = document.getElementById('input-p3').value.trim() || 'Siswa 3';
+
+      const decks = buildBalancedDecks(setupState.questionCount, setupState.orderMode);
+
+      matchState.running = false;
+      matchState.paused = false;
+      matchState.timeLeft = setupState.duration;
+      matchState.totalDuration = setupState.duration;
+      matchState.lanes = {};
+
+      const names = { 1: p1Name, 2: p2Name, 3: p3Name };
+      [1, 2, 3].forEach(laneId => {
+        matchState.lanes[laneId] = {
+          id: laneId,
+          name: names[laneId],
+          deck: decks[laneId],
+          qIndex: 0,
+          score: 0,
+          correct: 0,
+          wrongAttempts: 0,
+          hintsLeft: 2,
+          hintUsedThisWord: false,
+          finished: false,
+          finishTimeLeft: 0,
+          elapsedSeconds: 0,
+          lockedInput: false,
+          targetWord: '',
+          slots: [],
+          pool: []
+        };
+      });
+
+      const cdOverlay = document.getElementById('overlay-countdown');
+      const cdNum = document.getElementById('cd-number');
+      const cdCap = document.getElementById('cd-caption');
+      const cdSub = document.getElementById('cd-subtitle');
+
+      cdSub.textContent = `${p1Name}  •  ${p2Name}  •  ${p3Name}`;
+      let count = 3;
+      cdNum.textContent = count;
+      cdCap.textContent = 'SIAP-SIAP DI DEPAN LAYAR...';
+      cdOverlay.classList.add('active');
+      sfx.tick();
+
+      const stepTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          cdNum.textContent = count;
+          sfx.tick();
+        } else if (count === 0) {
+          cdNum.textContent = 'MULAI!';
+          cdCap.textContent = 'SUSUN KATA SECEPATNYA!';
+          sfx.goBell();
+        } else {
+          clearInterval(stepTimer);
+          cdOverlay.classList.remove('active');
+          launchSplitArena();
+        }
+      }, 750);
+    }
+
+    function launchSplitArena() {
+      renderArenaSkeleton();
+      [1, 2, 3].forEach(laneId => loadLaneQuestion(laneId));
+
+      matchState.running = true;
+      matchState.paused = false;
+      switchScreen('screen-arena');
+      startGlobalTimer();
+    }
+
+    function startGlobalTimer() {
+      clearInterval(matchState.timerId);
+      const timerWrap = document.getElementById('global-timer-wrap');
+      const timerNum = document.getElementById('global-timer-num');
+
+      timerNum.textContent = matchState.timeLeft;
+      timerWrap.classList.remove('danger');
+
+      matchState.timerId = setInterval(() => {
+        if (!matchState.running || matchState.paused) return;
+
+        matchState.timeLeft--;
+        timerNum.textContent = Math.max(0, matchState.timeLeft);
+
+        if (matchState.timeLeft > 0 && matchState.timeLeft <= 15) {
+          timerWrap.classList.add('danger');
+        }
+
+        if (matchState.timeLeft <= 0) {
+          clearInterval(matchState.timerId);
+          matchState.timeLeft = 0;
+          endEntireMatch();
+        }
+      }, 1000);
+    }
+
+    /* ==========================================================================
+       5. RENDER KOLOM JALUR & INTERAKSI MULTI-TOUCH (POINTERDOWN)
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function renderArenaSkeleton() {
+      const arena = document.getElementById('split-arena');
+      arena.innerHTML = '';
+
+      [1, 2, 3].forEach(laneId => {
+        const lane = matchState.lanes[laneId];
+        const col = document.createElement('article');
+        col.className = `lane-panel lane-${laneId}`;
+        col.id = `lane-panel-${laneId}`;
+
+        col.innerHTML = `
+          <div>
+            <!-- Header Jalur -->
+            <div class="lane-header">
+              <div class="lane-identity">
+                <span class="lane-num">${laneId}</span>
+                <span class="lane-name" title="${escapeHtml(lane.name)}">${escapeHtml(lane.name)}</span>
+              </div>
+              <div class="lane-stats">
+                <span class="lane-score">⭐ <span id="score-${laneId}">0</span></span>
+                <span class="lane-progress" id="prog-${laneId}">1/${lane.deck.length}</span>
+              </div>
+            </div>
+
+            <!-- Stage Gambar SVG -->
+            <div class="lane-stage">
+              <div class="lane-meta-row">
+                <span class="meta-cat" id="cat-${laneId}">Kategori</span>
+                <span class="meta-len" id="len-${laneId}">4 HURUF</span>
+              </div>
+              <div class="svg-box" id="svg-${laneId}"></div>
+              <div class="clue-caption" id="clue-${laneId}">Petunjuk gambar</div>
+            </div>
+
+            <!-- Kotak Slot Jawaban -->
+            <div class="slots-container" id="slots-${laneId}"></div>
+
+            <!-- Pilihan Huruf Acak -->
+            <div class="pool-container" id="pool-${laneId}"></div>
+
+            <!-- Tombol Hapus, Bantuan, & Lewati -->
+            <div class="lane-actions">
+              <button type="button" class="lane-btn btn-backspace" id="btn-del-${laneId}">
+                ⌫ Hapus
+              </button>
+              <button type="button" class="lane-btn btn-hint" id="btn-hint-${laneId}">
+                💡 Bantuan (<span id="hint-cnt-${laneId}">2</span>)
+              </button>
+              <button type="button" class="lane-btn btn-skip" id="btn-skip-${laneId}">
+                ⏭️ Lewati
+              </button>
+            </div>
+          </div>
+
+          <!-- Toast Mini Khusus Jalur -->
+          <div class="lane-feedback" id="fb-${laneId}"></div>
+
+          <!-- Overlay Selesai Lebih Awal -->
+          <div class="lane-done-cover" id="done-${laneId}">
+            <div class="done-trophy">🏅</div>
+            <div class="done-title">SELESAI!</div>
+            <div class="done-meta" id="done-meta-${laneId}">Menunggu jalur lain...</div>
+          </div>
+        `;
+
+        arena.appendChild(col);
+
+        // Pasang event pointerdown (Multi-Touch responsif tanpa delay 300ms)
+        const delBtn = document.getElementById(`btn-del-${laneId}`);
+        delBtn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          handleLaneBackspace(laneId);
+        });
+
+        const hintBtn = document.getElementById(`btn-hint-${laneId}`);
+        hintBtn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          handleLaneHint(laneId);
+        });
+
+        const skipBtn = document.getElementById(`btn-skip-${laneId}`);
+        skipBtn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          handleLaneSkip(laneId);
+        });
+      });
+    }
+
+    function showLaneFeedback(laneId, message, bg) {
+      const fb = document.getElementById(`fb-${laneId}`);
+      if (!fb) return;
+      fb.textContent = message;
+      fb.style.background = bg;
+      fb.classList.add('show');
+      clearTimeout(fb._tid);
+      fb._tid = setTimeout(() => fb.classList.remove('show'), 1150);
+    }
+
+    function loadLaneQuestion(laneId) {
+      const lane = matchState.lanes[laneId];
+      if (!lane || lane.finished) return;
+
+      const currentItem = lane.deck[lane.qIndex];
+      lane.targetWord = currentItem.word.toUpperCase();
+      lane.hintUsedThisWord = false;
+      lane.lockedInput = false;
+
+      const scrambled = scrambleWordLetters(lane.targetWord);
+      lane.pool = scrambled.map(ch => ({ char: ch, used: false }));
+      lane.slots = Array.from({ length: lane.targetWord.length }, () => ({
+        char: '',
+        poolIdx: null,
+        locked: false
+      }));
+
+      document.getElementById(`prog-${laneId}`).textContent = `${lane.qIndex + 1}/${lane.deck.length}`;
+      document.getElementById(`cat-${laneId}`).textContent = currentItem.category;
+      document.getElementById(`len-${laneId}`).textContent = `${lane.targetWord.length} HURUF`;
+      document.getElementById(`svg-${laneId}`).innerHTML = currentItem.svg;
+      document.getElementById(`clue-${laneId}`).textContent = currentItem.clue;
+
+      renderLaneTiles(laneId);
+    }
+
+    function renderLaneTiles(laneId) {
+      const lane = matchState.lanes[laneId];
+      const slotsEl = document.getElementById(`slots-${laneId}`);
+      const poolEl = document.getElementById(`pool-${laneId}`);
+
+      slotsEl.innerHTML = '';
+      poolEl.innerHTML = '';
+
+      lane.slots.forEach((slot, sIdx) => {
+        const div = document.createElement('div');
+        div.className = 'slot-tile';
+        if (slot.char) {
+          div.classList.add('filled');
+          div.textContent = slot.char;
+        }
+        if (slot.locked) {
+          div.classList.add('locked');
+        }
+
+        div.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          handleLaneSlotRemove(laneId, sIdx);
+        });
+
+        slotsEl.appendChild(div);
+      });
+
+      lane.pool.forEach((tile, pIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'key-tile' + (tile.used ? ' used' : '');
+        btn.textContent = tile.char;
+        btn.disabled = tile.used;
+
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          handleLanePickLetter(laneId, pIdx);
+        });
+
+        poolEl.appendChild(btn);
+      });
+    }
+
+    function handleLanePickLetter(laneId, poolIdx) {
+      if (!matchState.running || matchState.paused) return;
+      const lane = matchState.lanes[laneId];
+      if (!lane || lane.finished || lane.lockedInput) return;
+
+      const tile = lane.pool[poolIdx];
+      if (!tile || tile.used) return;
+
+      const emptySlotIdx = lane.slots.findIndex(s => s.char === '');
+      if (emptySlotIdx === -1) return;
+
+      sfx.tap(laneId);
+      tile.used = true;
+      lane.slots[emptySlotIdx] = {
+        char: tile.char,
+        poolIdx,
+        locked: false
+      };
+
+      renderLaneTiles(laneId);
+      evaluateLaneWord(laneId);
+    }
+
+    function handleLaneSlotRemove(laneId, slotIdx) {
+      if (!matchState.running || matchState.paused) return;
+      const lane = matchState.lanes[laneId];
+      if (!lane || lane.finished || lane.lockedInput) return;
+
+      const slot = lane.slots[slotIdx];
+      if (!slot || !slot.char || slot.locked) return;
+
+      sfx.remove();
+      if (slot.poolIdx !== null && lane.pool[slot.poolIdx]) {
+        lane.pool[slot.poolIdx].used = false;
+      }
+      lane.slots[slotIdx] = { char: '', poolIdx: null, locked: false };
+      renderLaneTiles(laneId);
+    }
+
+    function handleLaneBackspace(laneId) {
+      if (!matchState.running || matchState.paused) return;
+      const lane = matchState.lanes[laneId];
+      if (!lane || lane.finished || lane.lockedInput) return;
+
+      for (let i = lane.slots.length - 1; i >= 0; i--) {
+        if (lane.slots[i].char && !lane.slots[i].locked) {
+          handleLaneSlotRemove(laneId, i);
+          return;
+        }
+      }
+    }
+
+    function handleLaneHint(laneId) {
+      if (!matchState.running || matchState.paused) return;
+      const lane = matchState.lanes[laneId];
+      if (!lane || lane.finished || lane.lockedInput || lane.hintsLeft <= 0) return;
+
+      // Cari kotak pertama yang belum terkunci dan belum benar
+      const targetIdx = lane.slots.findIndex(
+        (s, idx) => !s.locked && s.char !== lane.targetWord[idx]
+      );
+      if (targetIdx === -1) return;
+
+      const neededChar = lane.targetWord[targetIdx];
+
+      // Jika kotak target sedang terisi huruf lain, kembalikan ke pool
+      if (lane.slots[targetIdx].char) {
+        const oldPoolIdx = lane.slots[targetIdx].poolIdx;
+        if (oldPoolIdx !== null && lane.pool[oldPoolIdx]) {
+          lane.pool[oldPoolIdx].used = false;
+        }
+      }
+
+      // Cari huruf yang dibutuhkan dari pool yang belum terpakai
+      let poolIdx = lane.pool.findIndex(p => !p.used && p.char === neededChar);
+
+      // Jika semua huruf tersebut sudah terpasang di slot lain yang tidak terkunci, ambil dari sana
+      if (poolIdx === -1) {
+        const donorIdx = lane.slots.findIndex(
+          (s, idx) => idx !== targetIdx && !s.locked && s.char === neededChar
+        );
+        if (donorIdx !== -1) {
+          poolIdx = lane.slots[donorIdx].poolIdx;
+          lane.slots[donorIdx] = { char: '', poolIdx: null, locked: false };
+        }
+      }
+
+      if (poolIdx !== -1) {
+        sfx.tap(laneId);
+        lane.pool[poolIdx].used = true;
+        lane.slots[targetIdx] = {
+          char: neededChar,
+          poolIdx,
+          locked: true
+        };
+        lane.hintsLeft--;
+        lane.hintUsedThisWord = true;
+        lane.score = Math.max(0, lane.score - 15);
+
+        document.getElementById(`score-${laneId}`).textContent = lane.score;
+        document.getElementById(`hint-cnt-${laneId}`).textContent = lane.hintsLeft;
+        if (lane.hintsLeft <= 0) {
+          document.getElementById(`btn-hint-${laneId}`).disabled = true;
+        }
+
+        showLaneFeedback(laneId, '💡 Bantuan (-15 Poin)', '#d97706');
+        renderLaneTiles(laneId);
+        evaluateLaneWord(laneId);
+      }
+    }
+
+    function handleLaneSkip(laneId) {
+      if (!matchState.running || matchState.paused) return;
+      const lane = matchState.lanes[laneId];
+      if (!lane || lane.finished || lane.lockedInput) return;
+
+      lane.lockedInput = true;
+      sfx.remove();
+      showLaneFeedback(laneId, `⏭️ Dilewati (${lane.targetWord})`, '#0284c7');
+
+      setTimeout(() => {
+        if (!matchState.running || lane.finished) return;
+        lane.qIndex++;
+        if (lane.qIndex < lane.deck.length) {
+          loadLaneQuestion(laneId);
+        } else {
+          markLaneFinished(laneId);
+        }
+      }, 450);
+    }
+
+    function evaluateLaneWord(laneId) {
+      const lane = matchState.lanes[laneId];
+      if (!lane || lane.finished || lane.lockedInput) return;
+
+      // Tunggu sampai semua kotak terisi
+      if (lane.slots.some(s => s.char === '')) return;
+
+      const guess = lane.slots.map(s => s.char).join('');
+      const slotsEl = document.getElementById(`slots-${laneId}`);
+
+      if (guess === lane.targetWord) {
+        // JAWABAN BENAR!
+        lane.lockedInput = true;
+        lane.correct++;
+        const earned = lane.hintUsedThisWord ? 100 : 120;
+        lane.score += earned;
+        document.getElementById(`score-${laneId}`).textContent = lane.score;
+
+        sfx.correct();
+        slotsEl.querySelectorAll('.slot-tile').forEach(el => el.classList.add('correct-flash'));
+        showLaneFeedback(laneId, `✅ BENAR! +${earned} Poin`, '#16a34a');
+
+        setTimeout(() => {
+          if (!matchState.running || lane.finished) return;
+          lane.qIndex++;
+          if (lane.qIndex < lane.deck.length) {
+            loadLaneQuestion(laneId);
+          } else {
+            markLaneFinished(laneId);
+          }
+        }, 620);
+      } else {
+        // JAWABAN SALAH -> Getar merah lembut & reset otomatis huruf yang tidak terkunci
+        lane.lockedInput = true;
+        lane.wrongAttempts++;
+        sfx.wrong();
+
+        slotsEl.classList.remove('wrong-shake');
+        void slotsEl.offsetWidth;
+        slotsEl.classList.add('wrong-shake');
+        showLaneFeedback(laneId, '❌ Belum tepat, susun ulang!', '#ef4444');
+
+        setTimeout(() => {
+          if (!matchState.running || lane.finished) return;
+          slotsEl.classList.remove('wrong-shake');
+          lane.slots.forEach((slot, idx) => {
+            if (!slot.locked && slot.char) {
+              if (slot.poolIdx !== null && lane.pool[slot.poolIdx]) {
+                lane.pool[slot.poolIdx].used = false;
+              }
+              lane.slots[idx] = { char: '', poolIdx: null, locked: false };
+            }
+          });
+          lane.lockedInput = false;
+          renderLaneTiles(laneId);
+        }, 480);
+      }
+    }
+
+    function markLaneFinished(laneId) {
+      const lane = matchState.lanes[laneId];
+      if (lane.finished) return;
+
+      lane.finished = true;
+      lane.finishTimeLeft = matchState.timeLeft;
+      lane.elapsedSeconds = matchState.totalDuration - matchState.timeLeft;
+
+      // Bonus +2 poin per detik sisa waktu saat selesai
+      const speedBonus = lane.finishTimeLeft * 2;
+      lane.score += speedBonus;
+      document.getElementById(`score-${laneId}`).textContent = lane.score;
+
+      const cover = document.getElementById(`done-${laneId}`);
+      const meta = document.getElementById(`done-meta-${laneId}`);
+      meta.innerHTML = `
+        Skor Sementara: <strong>${lane.score}</strong><br/>
+        Bonus Kecepatan: <strong>+${speedBonus}</strong> (${lane.finishTimeLeft} dtk sisa)<br/>
+        Menunggu jalur lain selesai...
+      `;
+      cover.classList.add('active');
+
+      // Cek apakah ketiga jalur sudah selesai semua
+      if ([1, 2, 3].every(id => matchState.lanes[id].finished)) {
+        clearInterval(matchState.timerId);
+        setTimeout(() => endEntireMatch(), 650);
+      }
+    }
+
+    /* ==========================================================================
+       6. AKHIR LOMBA, REKAP OTOMATIS & PODIUM JUARA 1, 2, 3
+       ========================================================================== */
+    function endEntireMatch() {
+      if (!matchState.running && document.getElementById('screen-podium').classList.contains('active')) {
+        return;
+      }
+
+      matchState.running = false;
+      matchState.paused = false;
+      clearInterval(matchState.timerId);
+      document.getElementById('overlay-pause').classList.remove('active');
+
+      // Pastikan jalur yang belum tuntas saat waktu habis mencatat waktu penuh
+      [1, 2, 3].forEach(id => {
+        const lane = matchState.lanes[id];
+        if (!lane.finished) {
+          lane.elapsedSeconds = matchState.totalDuration - matchState.timeLeft;
+        }
+      });
+
+      sfx.fanfare();
+      launchConfetti();
+      renderPodiumResults();
+      switchScreen('screen-podium');
+    }
+
+    function renderPodiumResults() {
+      const list = [1, 2, 3].map(id => {
+        const l = matchState.lanes[id];
+        const totalTries = l.correct + l.wrongAttempts;
+        const accuracy = totalTries > 0 ? Math.round((l.correct / totalTries) * 100) : 0;
+        return {
+          ...l,
+          accuracy
+        };
+      });
+
+      // Urutkan berdasarkan Skor Tertinggi -> Kata Benar Terbanyak -> Waktu Selesai Tercepat
+      const ranked = [...list].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.correct !== a.correct) return b.correct - a.correct;
+        return a.elapsedSeconds - b.elapsedSeconds;
+      });
+
+      document.getElementById('podium-subtitle').textContent =
+        `Mode ${setupState.orderMode === 'anti_cheat' ? 'Soal Acak Anti-Contek' : 'Soal Seragam'} • ${setupState.questionCount} Soal • Durasi ${setupState.duration} Detik`;
+
+      // Susunan Podium: Juara 2 (Kiri), Juara 1 (Tengah), Juara 3 (Kanan)
+      const visualOrder = [ranked[1], ranked[0], ranked[2]];
+      const pedestalClasses = ['pod-2', 'pod-1', 'pod-3'];
+      const medals = ['🥈 2', '🥇 1', '🥉 3'];
+      const awards = ['🌟 Hebat & Tangkas', '👑 Juara Utama', '💪 Semangat Juara'];
+      const laneLabels = { 1: 'Jalur 1 (Biru)', 2: 'Jalur 2 (Sage)', 3: 'Jalur 3 (Teal)' };
+
+      const podiumEl = document.getElementById('podium-visual');
+      podiumEl.innerHTML = '';
+
+      visualOrder.forEach((student, idx) => {
+        const col = document.createElement('div');
+        col.className = 'podium-col';
+        col.innerHTML = `
+          <span class="pod-badge-title">${awards[idx]}</span>
+          <div class="pod-player-name">${escapeHtml(student.name)}</div>
+          <div class="pod-player-lane">${laneLabels[student.id]}</div>
+          <div class="pod-player-score">${student.score} Poin</div>
+          <div class="pod-pedestal ${pedestalClasses[idx]}">${medals[idx]}</div>
+        `;
+        podiumEl.appendChild(col);
+      });
+
+      // Rincian Kartu Statistik untuk Jalur 1, 2, 3
+      const cardsEl = document.getElementById('result-cards-3');
+      cardsEl.innerHTML = '';
+
+      list.forEach(student => {
+        const rankPos = ranked.findIndex(r => r.id === student.id) + 1;
+        const card = document.createElement('div');
+        card.className = 'res-detail-card';
+        card.innerHTML = `
+          <div class="res-detail-head">
+            <span>Jalur ${student.id}: ${escapeHtml(student.name)}</span>
+            <span>Peringkat #${rankPos}</span>
+          </div>
+          <div class="res-stat-row"><span>Skor Total:</span><strong>${student.score} Poin</strong></div>
+          <div class="res-stat-row"><span>Kata Benar:</span><strong>${student.correct} / ${student.deck.length} Soal</strong></div>
+          <div class="res-stat-row"><span>Waktu Bermain:</span><strong>${student.elapsedSeconds} Detik</strong></div>
+          <div class="res-stat-row"><span>Akurasi Susun:</span><strong>${student.accuracy}%</strong></div>
+        `;
+        cardsEl.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       7. ANIMASI KONFETI PERAYAAN
+       ========================================================================== */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#2563eb', '#3f886f', '#0d9488', '#f59e0b', '#ec4899', '#16a34a'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.2 + 2.4,
+        vx: Math.random() * 2.2 - 1.1,
+        angle: Math.random() * 360,
+        spin: Math.random() * 8 - 4
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.angle += p.spin;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 165) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+    /* ==========================================================================
+       8. EVENT LISTENERS PENGATURAN GURU, HEADER & KEYBOARD CEPAT OPSIONAL
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Pilihan Jumlah Soal (5, 8, 10, 15)
+      document.querySelectorAll('#opt-qcount .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.tap(1);
+          document.querySelectorAll('#opt-qcount .opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          setupState.questionCount = Number(btn.dataset.val);
+        });
+      });
+
+      // Pilihan Durasi Lomba (60, 90, 120, 180)
+      document.querySelectorAll('#opt-duration .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.tap(2);
+          document.querySelectorAll('#opt-duration .opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          setupState.duration = Number(btn.dataset.val);
+        });
+      });
+
+      // Pilihan Mode Urutan Soal ('anti_cheat' vs 'uniform')
+      document.querySelectorAll('#opt-mode .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.tap(3);
+          document.querySelectorAll('#opt-mode .opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          setupState.orderMode = btn.dataset.val;
+        });
+      });
+
+      // Tombol Mulai Lomba
+      document.getElementById('btn-start-match').addEventListener('click', startFullCountdown);
+
+      // Tombol Jeda & Lanjut
+      document.getElementById('btn-pause').addEventListener('click', () => {
+        if (!matchState.running) return;
+        matchState.paused = true;
+        document.getElementById('overlay-pause').classList.add('active');
+      });
+
+      document.getElementById('btn-resume-overlay').addEventListener('click', () => {
+        matchState.paused = false;
+        document.getElementById('overlay-pause').classList.remove('active');
+        sfx.tap(1);
+      });
+
+      // Tombol Akhiri & Lihat Podium
+      document.getElementById('btn-end-now').addEventListener('click', () => {
+        if (matchState.running) endEntireMatch();
+      });
+
+      // Tombol Layar Penuh (Fullscreen) untuk Proyektor / Papan IFP Kelas
+      const fsBtn = document.getElementById('btn-fullscreen');
+      const fsLabel = document.getElementById('fs-label');
+      fsBtn.addEventListener('click', () => {
+        sfx.tap(1);
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        fsLabel.textContent = document.fullscreenElement ? 'Keluar Penuh' : 'Layar Penuh';
+      });
+
+      // Tombol Suara On/Off
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        sfx.muted = !sfx.muted;
+        document.getElementById('sound-icon').textContent = sfx.muted ? '🔇' : '🔊';
+        if (!sfx.muted) sfx.tap(1);
+      });
+
+      // Tombol Podium: Ganti Peserta / Kloter Baru vs Ulangi Peserta Sama
+      document.getElementById('btn-new-batch').addEventListener('click', () => {
+        sfx.tap(1);
+        switchScreen('screen-setup');
+        document.getElementById('input-p1').focus();
+        document.getElementById('input-p1').select();
+      });
+
+      document.getElementById('btn-rematch').addEventListener('click', startFullCountdown);
+
+      // Dukungan Keyboard Cepat Opsional untuk 3 Jalur Terpisah
+      // Jalur 1: 1-6 (pilih kartu huruf ke-1..6), Q (hapus), W (bantuan)
+      // Jalur 2: A,S,D,F,G,H (pilih kartu huruf ke-1..6), Z (hapus), X (bantuan)
+      // Jalur 3: U,I,O,P,J,K (pilih kartu huruf ke-1..6), N (hapus), M (bantuan)
+      const lane1Keys = ['1', '2', '3', '4', '5', '6'];
+      const lane2Keys = ['A', 'S', 'D', 'F', 'G', 'H'];
+      const lane3Keys = ['U', 'I', 'O', 'P', 'J', 'K'];
+
+      window.addEventListener('keydown', e => {
+        if (!matchState.running || matchState.paused) return;
+        const k = e.key.toUpperCase();
+
+        // Jalur 1
+        if (lane1Keys.includes(k)) {
+          handleLanePickLetter(1, lane1Keys.indexOf(k));
+        } else if (k === 'Q') {
+          handleLaneBackspace(1);
+        } else if (k === 'W') {
+          handleLaneHint(1);
+        }
+
+        // Jalur 2
+        if (lane2Keys.includes(k)) {
+          handleLanePickLetter(2, lane2Keys.indexOf(k));
+        } else if (k === 'Z') {
+          handleLaneBackspace(2);
+        } else if (k === 'X') {
+          handleLaneHint(2);
+        }
+
+        // Jalur 3
+        if (lane3Keys.includes(k)) {
+          handleLanePickLetter(3, lane3Keys.indexOf(k));
+        } else if (k === 'N') {
+          handleLaneBackspace(3);
+        } else if (k === 'M') {
+          handleLaneHint(3);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
